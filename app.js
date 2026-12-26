@@ -171,7 +171,7 @@ function mostrarRodada() {
     cx.append(b, ` por ${Math.max(j.a, j.b)} a ${Math.min(j.a, j.b)} ${j.res === 'e' ? 'com' : j.res === 'v' ? 'contra' : 'para'} ${j.adv}, ${j.casa ? 'em casa' : 'fora'}`);
     const ch = document.createElement('div'); ch.append('Chance de queda: '); const cb = document.createElement('b'); cb.textContent = pct(l.chance.de(c.pontos[rodada - 1])); ch.append(cb); cx.append(ch);
   });
-  marcarCursor();
+  marcarCursor(); montarLegenda();
 }
 
 /* ---------- escudos ---------- */
@@ -220,7 +220,7 @@ function el(nome, atr, pai, texto) {
 function desenhar(alvo = $('tela'), larguraFixa) {
   const W = larguraFixa || Math.max(300, alvo.clientWidth), curto = W < 640;
   const H = curto ? 400 : Math.min(600, Math.max(460, W * .5));
-  const faixa = 30, m = { t: 10, r: curto ? 34 : 206, b: 46, l: curto ? 26 : 36 };
+  const faixa = 30, m = { t: 10, r: curto ? 48 : 216, b: 46, l: curto ? 26 : 36 };
   const HT = H + escolhas.length * faixa + 6;
   const maior = Math.max(...escolhas.map(e => dados(e).pontos[RODADAS - 1]));
   const Y = Math.max(60, Math.ceil((maior + 3) / 10) * 10);
@@ -264,28 +264,28 @@ function desenhar(alvo = $('tela'), larguraFixa) {
     el('path', { d, fill: 'none', stroke: '#fff', 'stroke-width': 6.5, 'stroke-linejoin': 'round' }, svg);
     el('path', { d, fill: 'none', stroke: e.cor, 'stroke-width': 3.2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
   });
+  escolhas.filter(e => dados(e).caiu).forEach(e => seta(svg, x(RODADAS), y(dados(e).pontos[RODADAS - 1]) + (curto ? 13 : 16), curto ? 6 : 8, true));
 
   /* rótulos à direita, afastados para não se cobrirem */
-  const fim = limites[RODADAS - 1];
-  const rot = escolhas.map(e => ({ v: dados(e).pontos[RODADAS - 1], t: `${e.time} ${e.ano}`, cor: e.cor, time: e.time }));
-  if (!curto) {
-    if (fim.cima != null) rot.push({ v: fim.cima, t: 'ninguém caiu' });
-    if (fim.p25 != null) rot.push({ v: Math.round(fim.p25), t: '25% caíram' });
-    if (fim.p75 != null) rot.push({ v: Math.round(fim.p75), t: '75% caíram' });
-    if (fim.baixo != null) rot.push({ v: fim.baixo, t: 'ninguém se salvou' });
-  }
-  rot.sort((a, b) => b.v - a.v || (b.cor ? 1 : 0) - (a.cor ? 1 : 0));
-  const vao = curto ? 15 : 21; rot.forEach(q => q.y = y(q.v));
+  const rot = escolhas.map(e => ({ v: dados(e).pontos[RODADAS - 1], t: `${e.time} ${e.ano}`, cor: e.cor, time: e.time, caiu: dados(e).caiu }));
+  rot.sort((a, b) => b.v - a.v);
+  const vao = curto ? 16 : 42; rot.forEach(q => q.y = y(q.v));
   for (let k = 0; k < 60; k++) for (let i = 1; i < rot.length; i++) {
     const f = vao - (rot[i].y - rot[i - 1].y);
     if (f > .1) { rot[i].y += f / 2; rot[i - 1].y -= f / 2; }
   }
   rot.forEach(q => {
-    const X = W - m.r + (curto ? 2 : 12);
-    if (q.cor) el('rect', { x: X, y: q.y - 6, width: curto ? 6 : 10, height: 12, rx: 1, fill: q.cor }, svg);
-    if (q.cor && !curto) desenharSelo(svg, q.time, X + 14, q.y - 10, 20);
-    const t = el('text', { x: X + (curto ? 9 : 40), y: q.y + 5, fill: q.cor ? TINTA : TINTA2, 'font-weight': q.cor ? 600 : 400 }, svg);
-    t.textContent = curto ? num(q.v) : q.cor ? `${num(q.v)}  ${q.t}` : `${num(q.v)}: ${q.t}`;
+    const X = W - m.r + (curto ? 4 : 14);
+    el('rect', { x: X, y: q.y - (curto ? 6 : 14), width: curto ? 6 : 8, height: curto ? 12 : 28, rx: 1, fill: q.cor }, svg);
+    if (curto) {
+      el('text', { x: X + 9, y: q.y + 5, fill: TINTA, 'font-weight': 600 }, svg, q.v);
+      if (q.caiu) seta(svg, X + 32, q.y, 4.5);
+      return;
+    }
+    desenharSelo(svg, q.time, X + 14, q.y - 14, 28);
+    el('text', { x: X + 50, y: q.y - 1, fill: TINTA, 'font-weight': 600 }, svg, `${q.v}  ${q.t}`);
+    if (q.caiu) seta(svg, X + 55, q.y + 10, 5);
+    el('text', { x: X + (q.caiu ? 65 : 50), y: q.y + 15, fill: q.caiu ? VERMELHO : TINTA2, 'font-weight': q.caiu ? 600 : 400 }, svg, q.caiu ? 'rebaixado' : 'permaneceu');
   });
 
   /* faixas de vitórias, empates e derrotas, alinhadas às rodadas */
@@ -306,6 +306,32 @@ function desenhar(alvo = $('tela'), larguraFixa) {
     marcarCursor();
   }
   return svg;
+}
+
+/* triângulo para baixo: time rebaixado */
+function seta(pai, cx, cy, t, borda) {
+  return el('path', { d: `M${cx - t} ${cy - t * .75}h${2 * t}L${cx} ${cy + t * .75}z`, fill: VERMELHO, ...(borda ? { stroke: '#fff', 'stroke-width': 2, 'paint-order': 'stroke', 'stroke-linejoin': 'round' } : {}) }, pai);
+}
+
+/* Pontuações de cada zona numa rodada, em números inteiros */
+function zonasDaRodada(l) {
+  const faixa = (a, b) => a > b ? null : a === b ? String(a) : `${a} a ${b}`;
+  const verde = l.p25 == null ? null : Math.ceil(l.p25);
+  const branco = l.p75 != null ? Math.floor(l.p75) + 1 : l.baixo != null ? l.baixo + 1 : 0;
+  return [
+    ['#b9e3c9', 'ninguém caiu', l.cima == null ? null : `${l.cima} ou mais`],
+    ['#e0f3e7', 'menos de 25% caíram', verde == null ? null : faixa(verde, l.cima - 1)],
+    ['#ffffff', 'de 25% a 75% caíram', verde == null ? 'todas' : faixa(branco, verde - 1)],
+    ['#fce4e4', 'mais de 75% caíram', l.p75 == null ? null : faixa(l.baixo + 1, branco - 1)],
+    ['#f5c2c2', 'ninguém se salvou', l.baixo == null ? null : `${l.baixo} ou menos`]
+  ];
+}
+function montarLegenda() {
+  $('legenda-titulo').textContent = `Pontuações na ${rodada}ª rodada`;
+  $('legenda').replaceChildren(...zonasDaRodada(limites[rodada - 1]).map(([cor, texto, pts]) => {
+    const li = document.createElement('li'), q = document.createElement('i'), b = document.createElement('b'), t = document.createElement('span');
+    q.style.background = cor; b.textContent = pts || 'nenhuma'; t.textContent = texto; li.append(q, b, t); return li;
+  }));
 }
 
 function marcarCursor() {
@@ -366,7 +392,7 @@ function atualizar(foco) {
 function avisar(t) { $('aviso').textContent = t; clearTimeout(avisar.t); avisar.t = setTimeout(() => $('aviso').textContent = '', 4000); }
 
 async function baixarImagem() {
-  const W = 1200, topo = 96, esc = 2;
+  const W = 1200, topo = 96, pe = 108, esc = 2;
   const caixa = document.createElement('div'), svg = desenhar(caixa, W - 48);
   const h = Number(svg.getAttribute('height'));
   const fontes = await Promise.all([['Saira', 400, 'saira-latin-400'], ['Saira', 600, 'saira-latin-600'], ['Saira Extra Condensed', 700, 'saira-extra-condensed-latin-700']].map(async ([f, p, arq]) => {
@@ -383,15 +409,21 @@ async function baixarImagem() {
   const img = new Image();
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
   await img.decode();
-  const cv = document.createElement('canvas'); cv.width = W * esc; cv.height = (h + topo + 44) * esc;
+  const cv = document.createElement('canvas'); cv.width = W * esc; cv.height = (h + topo + pe) * esc;
   const g = cv.getContext('2d'); g.scale(esc, esc);
-  g.fillStyle = '#fff'; g.fillRect(0, 0, W, h + topo + 44);
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, h + topo + pe);
   g.fillStyle = TINTA; g.font = '700 42px "Saira Extra Condensed"';
   g.fillText(escolhas.map(e => `${e.time} ${e.ano}`).join(', '), 24, 50);
   g.fillStyle = TINTA2; g.font = '400 16px Saira';
   g.fillText(`Pontos por rodada e limites do rebaixamento (${$('base').textContent.replace(/\.$/, '')})`, 24, 76);
   g.drawImage(img, 24, topo, W - 48, h);
-  g.font = '400 13px Saira'; g.fillText('Dados: adaoduque/Brasileirao_Dataset', 24, h + topo + 28);
+  zonasDaRodada(limites[RODADAS - 1]).forEach(([cor, texto, pts], i) => {
+    const X = 24 + i * 232, Y = h + topo + 14;
+    g.fillStyle = cor; g.fillRect(X, Y, 18, 34); g.strokeStyle = '#8a978f'; g.strokeRect(X + .5, Y + .5, 17, 33);
+    g.fillStyle = TINTA; g.font = '600 15px Saira'; g.fillText(pts || 'nenhuma', X + 27, Y + 14);
+    g.fillStyle = TINTA2; g.font = '400 14px Saira'; g.fillText(texto, X + 27, Y + 32);
+  });
+  g.font = '400 13px Saira'; g.fillText('Pontuações das zonas na 38ª rodada. Dados: adaoduque/Brasileirao_Dataset (CC BY 4.0)', 24, h + topo + 82);
   const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
   a.download = 'rebaixamento-' + escolhas.map(e => `${e.time}-${e.ano}`).join('_').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '-').toLowerCase() + '.png';
