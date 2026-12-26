@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linha do rebaixamento</title>
+<meta name="description" content="Compare campanhas do Brasileirão, rodada a rodada, com a chance de queda de cada pontuação.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='2' fill='%23113d2b'/><path d='M2 6l4-1 4-2 4-1' stroke='%2358c48a' stroke-width='2' fill='none'/><path d='M2 14l4-2 4-1 4-3' stroke='%23f0686a' stroke-width='2' fill='none'/></svg>">
+<link rel="preload" href="fontes/saira-extra-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="topo">
+  <h1>Linha do rebaixamento</h1>
+  <p>Escolha até três campanhas do Brasileirão e veja, rodada a rodada, qual era a chance de queda de cada uma.</p>
+</header>
+
+<main>
+  <section class="placar" aria-label="Campanhas escolhidas">
+    <div class="placar-topo">
+      <div class="rodada"><span>Rodada</span><output id="rodada" class="placa">38</output></div>
+      <p id="limites-rodada"></p>
+    </div>
+    <div id="linhas"></div>
+    <div class="placar-pe">
+      <button type="button" id="adicionar">Adicionar time</button>
+      <div class="exemplos" id="exemplos"><span>Exemplos:</span></div>
+    </div>
+  </section>
+
+  <section class="grafico" aria-label="Gráfico de pontos por rodada">
+    <div id="tela" tabindex="0" role="img" aria-label="Gráfico"></div>
+    <p class="ajuda">Passe o mouse ou o dedo pelo gráfico para levar o placar a outra rodada. No teclado, use as setas. Nas faixas de baixo, barra para cima é vitória, traço é empate e barra para baixo é derrota.</p>
+    <div class="acoes">
+      <button type="button" id="copiar">Copiar link</button>
+      <button type="button" id="baixar">Baixar imagem</button>
+      <span id="aviso" role="status"></span>
+    </div>
+  </section>
+
+  <section class="resumos" id="resumos" aria-label="Resumo das campanhas"></section>
+
+  <section class="calculo">
+    <div>
+      <h2>Como os limites são calculados</h2>
+      <p>No verde forte, ninguém foi rebaixado: quem tinha aquela pontuação naquela rodada, ou mais, sempre se salvou. No vermelho forte, todos caíram. Esses dois limites são fatos do histórico.</p>
+      <p>As linhas tracejadas são estimativas. No verde claro, menos de 25% caíram. No vermelho claro, mais de 75%. O branco entre elas é a zona em aberto. A chance de queda no placar vem da mesma conta: uma curva ajustada, em cada rodada, aos pontos de todos os times. Ela não sabe quais jogos faltam nem como está a tabela daquele ano.</p>
+      <p>Jogos adiados contam na rodada original, não na data em que foram disputados. Os pontos são os ganhos em campo, sem as punições do tribunal.</p>
+    </div>
+    <fieldset>
+      <legend>Edições no cálculo</legend>
+      <p id="base"></p>
+      <label><input type="checkbox" id="op-ultima"> <span>Incluir 2026</span></label>
+      <label><input type="checkbox" id="op-sem"> <span>Tirar os anos que estão no placar<small>Assim uma campanha não define o próprio limite.</small></span></label>
+      <label><input type="checkbox" id="op-port"> <span>Incluir a Portuguesa de 2013<small>Fez 48 pontos em campo e só caiu por perder 4 no STJD.</small></span></label>
+    </fieldset>
+  </section>
+
+  <details class="tabela">
+    <summary>Ver os números de cada rodada</summary>
+    <div class="rolagem"><table id="tabela"></table></div>
+  </details>
+</main>
+
+<footer>Resultados de 2006 a 2026: <a href="https://github.com/adaoduque/Brasileirao_Dataset">adaoduque/Brasileirao_Dataset</a>.</footer>
+<noscript>Esta página precisa de JavaScript para montar o gráfico.</noscript>
+<script src="app.js"></script>
+</body>
+</html>
