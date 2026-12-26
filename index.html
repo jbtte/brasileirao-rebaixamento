@@ -30,7 +30,11 @@
 
   <section class="grafico" aria-label="Gráfico de pontos por rodada">
     <div id="tela" tabindex="0" role="img" aria-label="Gráfico"></div>
-    <p class="ajuda">Passe o mouse ou o dedo pelo gráfico para levar o placar a outra rodada. No teclado, use as setas. Nas faixas de baixo, barra para cima é vitória, traço é empate e barra para baixo é derrota.</p>
+    <div class="legenda">
+      <p id="legenda-titulo"></p>
+      <ul id="legenda"></ul>
+    </div>
+    <p class="ajuda">Passe o mouse ou o dedo pelo gráfico para levar o placar a outra rodada. No teclado, use as setas. Nas faixas de baixo, barra para cima é vitória, traço é empate e barra para baixo é derrota. A seta vermelha marca quem foi rebaixado.</p>
     <div class="acoes">
       <button type="button" id="copiar">Copiar link</button>
       <button type="button" id="baixar">Baixar imagem</button>
@@ -62,7 +66,7 @@
   </details>
 </main>
 
-<footer>Resultados de 2006 a 2026: <a href="https://github.com/adaoduque/Brasileirao_Dataset">adaoduque/Brasileirao_Dataset</a>.</footer>
+<footer>Resultados de 2006 a 2026: <a href="https://github.com/adaoduque/Brasileirao_Dataset">adaoduque/Brasileirao_Dataset</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">CC BY 4.0</a>), convertidos para JSON.</footer>
 <noscript>Esta página precisa de JavaScript para montar o gráfico.</noscript>
 <script src="app.js"></script>
 </body>
