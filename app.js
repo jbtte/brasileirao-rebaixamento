@@ -264,7 +264,6 @@ function desenhar(alvo = $('tela'), larguraFixa) {
     el('path', { d, fill: 'none', stroke: '#fff', 'stroke-width': 6.5, 'stroke-linejoin': 'round' }, svg);
     el('path', { d, fill: 'none', stroke: e.cor, 'stroke-width': 3.2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
   });
-  escolhas.filter(e => dados(e).caiu).forEach(e => seta(svg, x(RODADAS), y(dados(e).pontos[RODADAS - 1]) + (curto ? 13 : 16), curto ? 6 : 8, true));
 
   /* rótulos à direita, afastados para não se cobrirem */
   const rot = escolhas.map(e => ({ v: dados(e).pontos[RODADAS - 1], t: `${e.time} ${e.ano}`, cor: e.cor, time: e.time, caiu: dados(e).caiu }));
@@ -309,8 +308,8 @@ function desenhar(alvo = $('tela'), larguraFixa) {
 }
 
 /* triângulo para baixo: time rebaixado */
-function seta(pai, cx, cy, t, borda) {
-  return el('path', { d: `M${cx - t} ${cy - t * .75}h${2 * t}L${cx} ${cy + t * .75}z`, fill: VERMELHO, ...(borda ? { stroke: '#fff', 'stroke-width': 2, 'paint-order': 'stroke', 'stroke-linejoin': 'round' } : {}) }, pai);
+function seta(pai, cx, cy, t) {
+  return el('path', { d: `M${cx - t} ${cy - t * .75}h${2 * t}L${cx} ${cy + t * .75}z`, fill: VERMELHO }, pai);
 }
 
 /* Pontuações de cada zona numa rodada, em números inteiros */
