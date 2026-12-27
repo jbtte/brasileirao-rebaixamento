@@ -55,7 +55,7 @@ function edicoes() {
 function calcularLimites() {
   const base = [];
   for (const a of edicoes()) for (const c of Object.values(camp[a]))
-    if ($('op-port').checked || !(a === 2013 && c.nome === 'Portuguesa')) base.push(c);
+    if (($('op-port').checked || !(a === 2013 && c.nome === 'Portuguesa')) && !($('op-flu').checked && a === 2009 && c.nome === 'Fluminense')) base.push(c);
   return Array.from({ length: RODADAS }, (_, r) => {
     let maxCaiu = -1, minSalvo = Infinity;
     for (const c of base) c.caiu ? maxCaiu = Math.max(maxCaiu, c.pontos[r]) : minSalvo = Math.min(minSalvo, c.pontos[r]);
@@ -101,11 +101,11 @@ function lerEndereco() {
   }).filter(e => camp[e.ano] && camp[e.ano][e.time]).slice(0, MAX);
   escolhas = (lista.length ? lista : EXEMPLOS[0][1].map(([time, ano]) => ({ time, ano }))).map(corLivre);
   const o = q.get('o') || '';
-  $('op-ultima').checked = o.includes('u'); $('op-sem').checked = o.includes('s'); $('op-port').checked = o.includes('p');
+  $('op-ultima').checked = o.includes('u'); $('op-sem').checked = o.includes('s'); $('op-port').checked = o.includes('p'); $('op-flu').checked = o.includes('f');
 }
 function gravarEndereco() {
   const q = new URLSearchParams({ t: escolhas.map(e => `${e.time}-${e.ano}`).join(',') });
-  const o = ($('op-ultima').checked ? 'u' : '') + ($('op-sem').checked ? 's' : '') + ($('op-port').checked ? 'p' : '');
+  const o = ($('op-ultima').checked ? 'u' : '') + ($('op-sem').checked ? 's' : '') + ($('op-port').checked ? 'p' : '') + ($('op-flu').checked ? 'f' : '');
   if (o) q.set('o', o);
   history.replaceState(null, '', '#' + q);
 }
@@ -441,7 +441,7 @@ function ligar() {
     b.onclick = () => { escolhas = lista.map(([time, ano]) => ({ time, ano })); atualizar(); };
     $('exemplos').append(b);
   });
-  ['op-ultima', 'op-sem', 'op-port'].forEach(id => $(id).onchange = () => atualizar());
+  ['op-ultima', 'op-sem', 'op-port', 'op-flu'].forEach(id => $(id).onchange = () => atualizar());
   const tela = $('tela');
   const apontar = ev => {
     const q = geo.svg.getBoundingClientRect(), px = (ev.clientX - q.left) * geo.W / q.width;
